@@ -1,12 +1,710 @@
 <!doctype html>
 <html lang="pl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Pelikan Futbol Group</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pelikan Futbol Group — Generator Treningów</title>
+  <meta name="description" content="Pelikan Futbol Group: oryginalny generator treningów piłkarskich, biblioteka ćwiczeń i mikrocykle. Landing + demo." />
+
+  <style>
+    :root{
+      /* Palette extracted from logo vibe */
+      --ink:#0b1424;
+      --bg:#08101f;
+      --card:#0c1a33;
+      --card2:#0a1630;
+      --line:rgba(255,255,255,.10);
+
+      --blue-900:#154880; /* dark logo ring */
+      --blue-700:#4976a2; /* mid */
+      --blue-500:#75acd4; /* light */
+      --blue-200:#b2cfe5; /* very light */
+
+      --text:#eaf2ff;
+      --muted:rgba(234,242,255,.72);
+      --shadow:0 18px 60px rgba(0,0,0,.45);
+      --r14:14px;
+      --r18:18px;
+      --r26:26px;
+
+      --max:1120px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(900px 420px at 14% 8%, rgba(21,72,128,.45), transparent 62%),
+        radial-gradient(900px 420px at 88% 18%, rgba(117,172,212,.22), transparent 62%),
+        radial-gradient(900px 420px at 50% 100%, rgba(73,118,162,.18), transparent 60%),
+        linear-gradient(180deg, #060c18, var(--bg));
+      line-height:1.45;
+    }
+
+    a{color:inherit}
+    .wrap{max-width:var(--max); margin:0 auto; padding:24px}
+
+    /* Top nav */
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:16px; padding:12px 0;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      text-decoration:none;
+      min-width: 220px;
+    }
+    .brand img{
+      width:44px; height:44px; border-radius:14px;
+      box-shadow: 0 14px 40px rgba(21,72,128,.25);
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      object-fit: cover;
+    }
+    .brand b{letter-spacing:.2px}
+    .mini{font-size:12px; color:rgba(234,242,255,.58)}
+    nav{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:flex-end;
+    }
+    nav a{
+      text-decoration:none; padding:8px 10px; border-radius:12px;
+      color:var(--muted);
+    }
+    nav a:hover{background:rgba(255,255,255,.06); color:var(--text)}
+
+    .btn{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 14px;
+      border-radius:14px;
+      text-decoration:none;
+      display:inline-flex; align-items:center; gap:10px;
+      cursor:pointer;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    .btn:hover{transform:translateY(-1px); background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.20)}
+    .btn.primary{
+      border:0;
+      color:#07101d;
+      font-weight:800;
+      background: linear-gradient(135deg, var(--blue-500), var(--blue-200));
+      box-shadow: 0 20px 55px rgba(117,172,212,.16), 0 20px 55px rgba(21,72,128,.16);
+    }
+    .kbd{
+      font-family:var(--mono);
+      font-size:12px;
+      padding:4px 8px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(0,0,0,.18);
+      color:rgba(234,242,255,.7);
+    }
+
+    /* Hero */
+    .hero{
+      display:grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap:24px;
+      padding:28px 0 10px;
+      align-items:stretch;
+    }
+    @media (max-width: 980px){
+      .hero{grid-template-columns:1fr; padding-top:16px}
+    }
+
+    .badge{
+      display:inline-flex; align-items:center; gap:10px;
+      padding:8px 12px;
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:999px;
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-size:13px;
+      width: fit-content;
+      margin-bottom:14px;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:999px;
+      background: linear-gradient(135deg, var(--blue-500), var(--blue-200));
+      box-shadow: 0 0 0 6px rgba(117,172,212,.12);
+    }
+    h1{
+      font-size: clamp(34px, 4.2vw, 58px);
+      line-height: 1.05;
+      margin:0 0 12px;
+      letter-spacing:-.5px;
+    }
+    .lead{margin:0 0 18px; color:var(--muted); font-size:18px; max-width: 65ch}
+    .cta{display:flex; gap:12px; flex-wrap:wrap; margin-top: 14px}
+
+    .pills{margin-top:14px; display:flex; flex-wrap:wrap; gap:8px}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:7px 10px;
+      border-radius:999px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.05);
+      color: rgba(234,242,255,.82);
+      font-size:12px;
+    }
+
+    /* Preview panel */
+    .panel{
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border-radius: var(--r26);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panelTop{
+      padding:16px 16px 12px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .panelBody{padding:16px}
+    .k{font-family:var(--mono); font-size:12px; color:rgba(234,242,255,.62)}
+    .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    @media (max-width: 560px){.grid2{grid-template-columns:1fr}}
+    .card{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(12,26,51,.72);
+      border-radius: 16px;
+      padding:14px;
+    }
+    .card small{color: var(--muted)}
+    .note{margin-top:12px; color: rgba(234,242,255,.55); font-size:12px}
+
+    /* Sections */
+    .section{padding:32px 0}
+    .section h2{
+      margin:0 0 10px;
+      font-size: clamp(22px, 2.4vw, 32px);
+      letter-spacing:-.2px;
+    }
+    .section p{margin:0 0 14px; color: var(--muted)}
+    .features{
+      display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;
+    }
+    @media (max-width: 920px){.features{grid-template-columns:1fr}}
+    .feat{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(10,22,48,.62);
+      border-radius: var(--r18);
+      padding:16px;
+    }
+    .feat b{display:block; margin-bottom:6px}
+    .icon{
+      width:40px; height:40px; border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(135deg, rgba(21,72,128,.35), rgba(117,172,212,.18));
+      display:grid; place-items:center;
+      margin-bottom:10px;
+      font-family:var(--mono);
+      color:rgba(234,242,255,.75);
+    }
+
+    /* pricing */
+    .pricing{
+      display:grid; grid-template-columns:repeat(3,1fr); gap:12px;
+    }
+    @media (max-width: 980px){.pricing{grid-template-columns:1fr}}
+    .price{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(10,22,48,.68);
+      border-radius: var(--r26);
+      padding:16px;
+      position:relative;
+      overflow:hidden;
+    }
+    .price.popular{
+      border-color: rgba(117,172,212,.40);
+      box-shadow: 0 18px 70px rgba(117,172,212,.12);
+    }
+    .tag{
+      position:absolute; top:14px; right:14px;
+      font-size:12px; padding:6px 10px; border-radius:999px;
+      background: rgba(117,172,212,.12);
+      border:1px solid rgba(117,172,212,.25);
+      color: var(--text);
+    }
+    ul{margin:12px 0 0; padding-left:18px; color: var(--muted)}
+    li{margin:6px 0}
+
+    /* footer */
+    footer{
+      padding:26px 0 40px;
+      color: rgba(234,242,255,.65);
+      border-top:1px solid rgba(255,255,255,.10);
+      margin-top: 28px;
+    }
+
+    /* modal */
+    dialog{
+      width:min(880px, 94vw);
+      border:1px solid rgba(255,255,255,.18);
+      border-radius: 22px;
+      background: rgba(6,10,18,.92);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      padding:0;
+    }
+    dialog::backdrop{background: rgba(0,0,0,.62)}
+    .modalHead{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:16px 16px 12px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.22);
+    }
+    .modalBody{padding:16px}
+    .form{
+      display:grid; grid-template-columns:1fr 1fr; gap:12px;
+    }
+    @media (max-width: 760px){.form{grid-template-columns:1fr}}
+    label{display:block; font-size:12px; color: rgba(234,242,255,.72); margin:0 0 6px}
+    input, select{
+      width:100%;
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      outline:none;
+    }
+    input:focus, select:focus{border-color: rgba(117,172,212,.40)}
+    .result{
+      margin-top:12px;
+      border:1px dashed rgba(255,255,255,.22);
+      border-radius: 18px;
+      padding: 12px;
+      background: rgba(255,255,255,.04);
+    }
+    .result pre{
+      margin:0;
+      white-space:pre-wrap;
+      font-family: var(--mono);
+      color: rgba(234,242,255,.88);
+      font-size: 12px;
+      line-height:1.4;
+    }
+    .row{
+      display:flex; gap:12px; flex-wrap:wrap; align-items:center;
+    }
+  </style>
 </head>
+
 <body>
-  <h1>Pelikan Futbol Group</h1>
-  <p>Strona działa poprawnie. Wklej pełną wersję index.html, którą dostałeś wcześniej.</p>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#top" aria-label="Pelikan Futbol Group">
+        <img src="logo.png" alt="Pelikan Futbol Group logo" />
+        <div>
+          <b>Pelikan Futbol Group</b><br/>
+          <span class="mini">Generator planów treningowych</span>
+        </div>
+      </a>
+
+      <nav aria-label="Nawigacja">
+        <a href="#funkcje">Funkcje</a>
+        <a href="#jakdziala">Jak działa</a>
+        <a href="#cennik">Cennik</a>
+        <a href="#kontakt">Kontakt</a>
+        <button class="btn" id="openDemo" type="button">Demo <span class="kbd">G</span></button>
+        <a class="btn primary" href="#start">Zacznij</a>
+      </nav>
+    </header>
+
+    <main id="top" class="hero">
+      <section>
+        <div class="badge"><span class="dot"></span> Landing + demo — gotowe do rozbudowy w SaaS</div>
+        <h1>Trening w 2 minuty.<br/>Plan, który ma sens.</h1>
+        <p class="lead">
+          Pelikan Futbol Group to autorska platforma do planowania treningów piłkarskich:
+          generator jednostek, mikrocykli i “konceptu tygodnia” dopasowany do wieku, poziomu i warunków.
+        </p>
+
+        <div class="cta" id="start">
+          <button class="btn primary" id="openDemo2" type="button">Wygeneruj plan (demo)</button>
+          <a class="btn" href="#funkcje">Zobacz funkcje</a>
+        </div>
+
+        <div class="pills">
+          <span class="pill">⚽ Biblioteka ćwiczeń</span>
+          <span class="pill">🗓️ Mikrocykl MD-3…MD+1</span>
+          <span class="pill">🧠 Koncept tygodnia</span>
+          <span class="pill">📄 Eksport PDF</span>
+          <span class="pill">🧤 Wstawki GK</span>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="Podgląd planu">
+        <div class="panelTop">
+          <div>
+            <div style="font-weight:900">Podgląd: jednostka 75’</div>
+            <div class="k">U13 • 16 zawodników • cel: budowanie pod presją</div>
+          </div>
+          <div class="k">PFG • v0.1</div>
+        </div>
+        <div class="panelBody">
+          <div class="grid2">
+            <div class="card">
+              <b>1) Aktywacja 10’</b><br/>
+              <small>Ruch + piłka • krótkie decyzje</small>
+              <div class="note">Wariant: mało miejsca → na liniach boiska</div>
+            </div>
+            <div class="card">
+              <b>2) Nauczanie 15’</b><br/>
+              <small>Wyjście spod presji • skanowanie</small>
+              <div class="note">Progresja: dołóż kierunek i 2 bramki mini</div>
+            </div>
+            <div class="card">
+              <b>3) Gra zadaniowa 25’</b><br/>
+              <small>6v6+2 • warunek: progres do przodu</small>
+              <div class="note">Jeśli za trudno → przewaga 1 zawodnika</div>
+            </div>
+            <div class="card">
+              <b>4) Gra swobodna 25’</b><br/>
+              <small>8v8 • minimalne komendy</small>
+              <div class="note">Cel: transfer zachowania do gry</div>
+            </div>
+          </div>
+          <div class="note">To przykładowy podgląd UI (treści w 100% autorskie).</div>
+        </div>
+      </aside>
+    </main>
+
+    <section id="funkcje" class="section">
+      <h2>Co dostaje trener</h2>
+      <p>Prosto, szybko i pod realne warunki: liczba graczy, czas i infrastruktura.</p>
+
+      <div class="features">
+        <div class="feat">
+          <div class="icon">01</div>
+          <b>Generator jednostki</b>
+          <div class="mini">Dobiera strukturę i progresję: od “czytelnie” do “meczowo”.</div>
+        </div>
+        <div class="feat">
+          <div class="icon">02</div>
+          <b>Tryb “Plan B”</b>
+          <div class="mini">Gdy pada / mało miejsca / brak sprzętu — dostajesz zamienniki bez zmiany celu.</div>
+        </div>
+        <div class="feat">
+          <div class="icon">03</div>
+          <b>Koncept tygodnia</b>
+          <div class="mini">1 zdanie celu + 3 coaching points + typowe błędy + szybka korekta.</div>
+        </div>
+        <div class="feat">
+          <div class="icon">04</div>
+          <b>Mikrocykle</b>
+          <div class="mini">MD-3…MD+1 z logiką świeżości przed meczem (w kolejnych etapach).</div>
+        </div>
+        <div class="feat">
+          <div class="icon">05</div>
+          <b>Wstawki bramkarskie</b>
+          <div class="mini">Bramkarz nie jest “osobno” — generator dopina jego rolę do bloków.</div>
+        </div>
+        <div class="feat">
+          <div class="icon">06</div>
+          <b>Ocena po treningu</b>
+          <div class="mini">RPE + “czy cel osiągnięty?” → lepsze dopasowanie trudności w przyszłości.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="jakdziala" class="section">
+      <h2>Jak działa</h2>
+      <p>W praktyce trener potrzebuje 4 rzeczy: parametrów, planu, edycji i eksportu.</p>
+
+      <div class="row" style="margin-top:12px">
+        <span class="pill">1) Drużyna + czas</span>
+        <span class="pill">2) Cel treningu</span>
+        <span class="pill">3) Generator</span>
+        <span class="pill">4) Eksport i realizacja</span>
+      </div>
+
+      <div class="cta" style="margin-top:16px">
+        <button class="btn primary" id="openDemo3" type="button">Otwórz demo generatora</button>
+        <a class="btn" href="#cennik">Zobacz cennik</a>
+      </div>
+    </section>
+
+    <section id="cennik" class="section">
+      <h2>Cennik (wersja startowa)</h2>
+      <p>Proponuję wystartować od freemium, żeby szybko zebrać użytkowników i feedback.</p>
+
+      <div class="pricing">
+        <div class="price">
+          <b>Free</b>
+          <div style="font-size:28px; font-weight:900; margin-top:6px">0 zł</div>
+          <div class="mini">Start i testy</div>
+          <ul>
+            <li>3 generacje / miesiąc</li>
+            <li>Podstawowe szablony</li>
+            <li>Eksport tekstowy</li>
+          </ul>
+          <div class="cta" style="margin-top:14px">
+            <a class="btn" href="#start">Zacznij</a>
+          </div>
+        </div>
+
+        <div class="price popular">
+          <div class="tag">Najczęstszy wybór</div>
+          <b>Pro</b>
+          <div style="font-size:28px; font-weight:900; margin-top:6px">39 zł <span class="mini">/ mies.</span></div>
+          <div class="mini">Dla trenerów pracujących co tydzień</div>
+          <ul>
+            <li>Nielimitowane generowanie</li>
+            <li>Własne ćwiczenia (później)</li>
+            <li>Eksport PDF</li>
+            <li>Historia i oceny</li>
+          </ul>
+          <div class="cta" style="margin-top:14px">
+            <a class="btn primary" href="#kontakt">Zapytaj o Pro</a>
+          </div>
+        </div>
+
+        <div class="price">
+          <b>Club</b>
+          <div style="font-size:28px; font-weight:900; margin-top:6px">od 199 zł <span class="mini">/ mies.</span></div>
+          <div class="mini">Dla akademii</div>
+          <ul>
+            <li>Role i uprawnienia</li>
+            <li>Standardy “DNA klubu”</li>
+            <li>Biblioteka klubowa</li>
+            <li>Raporty koordynatora</li>
+          </ul>
+          <div class="cta" style="margin-top:14px">
+            <a class="btn" href="#kontakt">Kontakt</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="kontakt" class="section">
+      <h2>Kontakt</h2>
+      <p class="mini">Podmień dane na swoje (mail/telefon/strona).</p>
+
+      <div class="features">
+        <div class="feat">
+          <b>Współpraca / demo</b>
+          <div class="mini">E-mail: kontakt@pelikanfutbolgroup.pl</div>
+        </div>
+        <div class="feat">
+          <b>Social</b>
+          <div class="mini">Instagram / Facebook (linki do uzupełnienia)</div>
+        </div>
+        <div class="feat">
+          <b>Rozwój produktu</b>
+          <div class="mini">Jeśli chcesz, dodamy formularz leadów + integrację z Google Sheets.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div style="display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap">
+        <div>
+          <b>Pelikan Futbol Group</b><br/>
+          <span class="mini">Autorski landing + demo generatora treningów.</span>
+        </div>
+        <div class="mini" style="max-width: 72ch">
+          Ten layout i treści są oryginalne. To szablon startowy pod MVP — dalej możemy przejść do Next.js
+          (logowanie, panel, kreator, baza ćwiczeń).
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Demo modal -->
+  <dialog id="demo">
+    <div class="modalHead">
+      <div>
+        <b>Demo generatora (PFG)</b><br/>
+        <span class="mini">Szybka symulacja. Docelowo: silnik reguł + baza ćwiczeń + eksport PDF.</span>
+      </div>
+      <button class="btn" id="closeDemo" type="button">Zamknij</button>
+    </div>
+
+    <div class="modalBody">
+      <div class="form">
+        <div>
+          <label>Kategoria</label>
+          <select id="age">
+            <option>U7</option><option>U9</option><option>U11</option><option selected>U13</option>
+            <option>U15</option><option>U17</option><option>Senior</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Liczba zawodników</label>
+          <input id="players" type="number" min="6" max="28" value="16" />
+        </div>
+
+        <div>
+          <label>Czas treningu (min)</label>
+          <input id="minutes" type="number" min="30" max="120" value="75" />
+        </div>
+
+        <div>
+          <label>Warunki</label>
+          <select id="space">
+            <option selected>Orlik / 1/2 boiska</option>
+            <option>Pełne boisko</option>
+            <option>Hala (mało miejsca)</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Cel główny</label>
+          <select id="goal">
+            <option selected>Budowanie pod presją</option>
+            <option>Pressing i odbiór</option>
+            <option>Finalizacja</option>
+            <option>Gra w przewadze</option>
+            <option>Obrona pola karnego</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Kontekst tygodnia</label>
+          <select id="week">
+            <option selected>Normalny tydzień (1 mecz)</option>
+            <option>Bez meczu</option>
+            <option>2 mecze</option>
+            <option>Turniej weekend</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result" aria-live="polite">
+        <div class="mini" style="margin-bottom:8px">Wygenerowany szkic:</div>
+        <pre id="out"></pre>
+      </div>
+
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="gen" type="button">Generuj</button>
+        <button class="btn" id="copy" type="button">Kopiuj do schowka</button>
+        <span class="mini">Skrót: <span class="kbd">G</span></span>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const demo = document.getElementById('demo');
+    const out = document.getElementById('out');
+
+    const openBtns = ['openDemo','openDemo2','openDemo3']
+      .map(id => document.getElementById(id))
+      .filter(Boolean);
+
+    function openDemo(){
+      demo.showModal();
+      generate();
+    }
+    function closeDemo(){ demo.close(); }
+
+    openBtns.forEach(btn => btn.addEventListener('click', openDemo));
+    document.getElementById('closeDemo').addEventListener('click', closeDemo);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'g' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        if (!demo.open) openDemo();
+      }
+      if (e.key === 'Escape' && demo.open) closeDemo();
+    });
+
+    const age = document.getElementById('age');
+    const players = document.getElementById('players');
+    const minutes = document.getElementById('minutes');
+    const space = document.getElementById('space');
+    const goal = document.getElementById('goal');
+    const week = document.getElementById('week');
+
+    function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+
+    function generate(){
+      const A = age.value;
+      const P = Number(players.value || 16);
+      const M = Number(minutes.value || 75);
+      const S = space.value;
+      const G = goal.value;
+      const W = week.value;
+
+      // Autorska logika demo: rozkład bloków + dobór formatu gry + plan B
+      const warm = clamp(Math.round(M * 0.14), 8, 12);
+      const teach = clamp(Math.round(M * 0.22), 12, 18);
+      const main = clamp(Math.round(M * 0.36), 18, 30);
+      const game = clamp(M - warm - teach - main, 12, 28);
+
+      const format =
+        P <= 10 ? "4v4 / 5v5" :
+        P <= 14 ? "5v5 / 6v6" :
+        P <= 18 ? "6v6 / 7v7" :
+        "7v7 / 8v8";
+
+      const weekNote =
+        W.includes("2 mecze") ? "Tydzień z 2 meczami: skróć objętość, podnieś jakość decyzji." :
+        W.includes("Bez meczu") ? "Bez meczu: możesz mocniej akcentować część główną i dłuższe gry zadaniowe." :
+        W.includes("Turniej") ? "Przed turniejem: świeżość > objętość. Krótsze gry, więcej przerw." :
+        "Standard: zachowaj progresję i zostaw miejsce na transfer do gry swobodnej.";
+
+      const planB =
+        S.includes("Hala") ? "Plan B (hala): ogranicz przestrzeń, zwiększ liczbę stref i graj na czas/cele." :
+        S.includes("Orlik") ? "Plan B (orlik): jeśli mało miejsca, dodaj przewagę +1 i uprość warunki gry." :
+        "Plan B (pełne boisko): jeśli za trudno, rozsuń linie i daj więcej czasu na decyzję.";
+
+      out.textContent =
+`PELIIKAN FUTBOL GROUP — DEMO PLANU
+
+PARAMETRY
+- Kategoria: ${A}
+- Zawodnicy: ${P}
+- Czas: ${M} min
+- Warunki: ${S}
+- Cel główny: ${G}
+- Kontekst: ${W}
+
+JEDNOSTKA (${M}’)
+1) Aktywacja (${warm}’)
+   - ruch + piłka, rytm, skanowanie, krótkie decyzje
+2) Nauczanie zachowania (${teach}’)
+   - zadanie ukierunkowane na: ${G.toLowerCase()}
+   - coaching: 3 punkty + 1 korekta błędu (krótko, konkretnie)
+3) Część główna (${main}’)
+   - gra zadaniowa ${format}
+   - warunek: progres do przodu / wyjście spod presji / pressing trap (zależnie od celu)
+4) Gra swobodna (${game}’)
+   - minimalna liczba komend, obserwuj transfer zachowania
+
+NOTATKA TYGODNIOWA
+- ${weekNote}
+
+PLAN B
+- ${planB}
+- Jeśli ZA TRUDNO: większa przestrzeń / przewaga +1 / mniej warunków
+- Jeśli ZA ŁATWO: limit kontaktów / punktowanie tylko po spełnieniu warunku
+`;
+    }
+
+    document.getElementById('gen').addEventListener('click', generate);
+    [age, players, minutes, space, goal, week].forEach(el => el.addEventListener('change', generate));
+
+    document.getElementById('copy').addEventListener('click', async () => {
+      try{
+        await navigator.clipboard.writeText(out.textContent);
+        alert("Skopiowano plan do schowka.");
+      }catch(e){
+        alert("Nie udało się skopiować. Zaznacz tekst ręcznie.");
+      }
+    });
+
+    generate();
+  </script>
 </body>
 </html>
